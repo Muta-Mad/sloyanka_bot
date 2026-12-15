@@ -1,0 +1,63 @@
+---
+name: Deploy Production Version
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: [master]
+  workflow_dispatch:  # Allow manual triggering
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: 1. Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: 2. Create .env file for CI
+        run: |
+          cp .env.example .env
+
+      - name: 3. Build and run ci.sh
+        run: |
+          docker compose build --progress=plain bot
+          docker compose up -d --wait db
+          docker compose run --rm -e BOT_TOKEN= bot ./docker/ci.sh
+
+  deploy:
+    needs: test
+    environment: prod
+    env:
+      CI_BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+      CI_POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: 2. Create .env file for server
+        run: |
+          pip3 install dump-env
+          dump-env \
+            -t .env.example \
+            -p 'CI_' > .env
+
+      - name: 3. Copy deploy files to server
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ vars.SSH_DEPLOY_HOST }}
+          username: ${{ secrets.SSH_DEPLOY_USER }}
+          key: ${{ secrets.SSH_DEPLOY_KEY }}
+          overwrite: true
+          source: ".env,app,migrations,docker,alembic.ini,requirements.txt,Dockerfile,docker-compose.yml,.dockerignore"
+          target: salary-bot
+          rm: true
+
+      - name: 4. ssh deploy commands
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ vars.SSH_DEPLOY_HOST }}
+          username: ${{ secrets.SSH_DEPLOY_USER }}
+          key: ${{ secrets.SSH_DEPLOY_KEY }}
+          script: |
+            cd salary-bot
+            bash docker/deploy_server.sh
