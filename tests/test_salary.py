@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.constants import RATES
+from app.constants import FIXED_PAY, RATES
 from app.services import salary
 
 USER = 7_000_000_001  # больше int32, как бывает у Telegram
@@ -24,6 +24,9 @@ DAY = date(2026, 12, 1)
         ('milovashka', 'glazer', '1000', '5000.00'),
         ('gluing', 'assembly', '1000', '4360.00'),  # 1000 * 21.8 / 5
         ('gluing', 'depositor', '1000', '5400.00'),
+        ('sensa', 'depositor', '1000', '6500.00'),  # оклад, кг не влияют
+        ('sensa', 'depositor', '1', '6500.00'),
+        ('sensa', 'assembly', '250.5', '5000.00'),
     ],
 )
 def test_calc_amount(position, role, weight, expected):
@@ -34,6 +37,11 @@ def test_every_role_in_rates_has_people():
     for roles in RATES.values():
         for people, rate in roles.values():
             assert people > 0 and rate > 0
+
+
+def test_fixed_pay_is_positive():
+    for roles in FIXED_PAY.values():
+        assert all(pay > 0 for pay in roles.values())
 
 
 async def add(session, user_id=USER, work_date=DAY, weight='1000'):

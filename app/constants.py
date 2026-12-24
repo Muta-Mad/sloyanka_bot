@@ -10,6 +10,7 @@ POSITIONS = {
     'cereal': 'Заварные в злаке/хлебец к чаю',
     'lux': 'Люкс в кунжуте',
     'gluing': 'Склейка',
+    'sensa': 'Сенса',
 }
 
 ROLES = {
@@ -58,6 +59,17 @@ RATES = {
         'depositor': (1, 5.4),
     },
 }
+
+# окладные позиции: позиция -> должность -> оплата за смену каждому, в рублях (кг только для учета)
+FIXED_PAY = {
+    'sensa': {
+        'depositor': 6500,
+        'assembly': 5000,
+    },
+}
+
+# какие должности есть на позиции, с расценкой за кг или с окладом
+POSITION_ROLES = {position: list(roles) for position, roles in (RATES | FIXED_PAY).items()}
 
 ADD_SHIFT = 'Добавить смену'
 MONTH_TOTAL = 'Заработок за месяц'

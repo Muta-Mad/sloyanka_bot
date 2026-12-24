@@ -21,7 +21,7 @@ from app.bot.keyboards import (
 from app.bot.parsing import parse_date, parse_number
 from app.bot.states import EditShift
 from app.bot.texts import shift_card
-from app.constants import RATES
+from app.constants import POSITION_ROLES
 from app.db.models import Record
 from app.services import salary
 
@@ -162,7 +162,7 @@ async def ask_position(callback: CallbackQuery, callback_data: ShiftAction, stat
 @router.callback_query(EditShift.position, F.data.startswith('position:'))
 async def choose_position(callback: CallbackQuery, state: FSMContext):
     position = callback.data.split(':')[1]
-    if position not in RATES:
+    if position not in POSITION_ROLES:
         await callback.answer('Для этой позиции расценки пока не добавлены', show_alert=True)
         return
     await state.update_data(position=position)
@@ -185,7 +185,7 @@ async def back_to_position(callback: CallbackQuery, state: FSMContext):
 async def choose_role(callback: CallbackQuery, state: FSMContext, session: AsyncSession):
     role = callback.data.split(':')[1]
     data = await state.get_data()
-    if role not in RATES[data['position']]:
+    if role not in POSITION_ROLES[data['position']]:
         await callback.answer()
         return
     await save_from_button(callback, state, session, position=data['position'], role=role)
