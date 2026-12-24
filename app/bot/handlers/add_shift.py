@@ -19,7 +19,7 @@ from app.bot.keyboards import (
 from app.bot.parsing import parse_date, parse_number
 from app.bot.states import Shift
 from app.bot.texts import shift_saved
-from app.constants import POSITIONS, RATES, ROLES, WORKSHOPS
+from app.constants import POSITION_ROLES, POSITIONS, ROLES, WORKSHOPS
 from app.services import salary
 
 router = Router()
@@ -102,7 +102,7 @@ async def choose_workshop(callback: CallbackQuery, state: FSMContext):
 @router.callback_query(Shift.position, F.data.startswith('position:'))
 async def choose_position(callback: CallbackQuery, state: FSMContext):
     position = callback.data.split(':')[1]
-    if position not in RATES:
+    if position not in POSITION_ROLES:
         await callback.answer('Для этой позиции расценки пока не добавлены', show_alert=True)
         return
     data = await state.update_data(position=position)
@@ -115,7 +115,7 @@ async def choose_position(callback: CallbackQuery, state: FSMContext):
 async def choose_role(callback: CallbackQuery, state: FSMContext):
     role = callback.data.split(':')[1]
     data = await state.get_data()
-    if role in RATES[data['position']]:
+    if role in POSITION_ROLES[data['position']]:
         data = await state.update_data(role=role)
         await state.set_state(Shift.weight)
         await callback.message.edit_text(weight_prompt(data), reply_markup=back_keyboard())

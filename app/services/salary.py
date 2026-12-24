@@ -6,7 +6,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from sqlalchemy import and_, delete, extract, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.constants import RATES
+from app.constants import FIXED_PAY, RATES
 from app.db.models import Advance, Record
 
 CENT = Decimal('0.01')
@@ -23,7 +23,9 @@ class MonthSummary:
 
 
 def calc_amount(position: str, role: str, weight: Decimal) -> Decimal:
-    """Заработок за смену: расценка за кг делится на всех, кто стоит на этой должности."""
+    """Заработок за смену: оклад или расценка за кг, поделенная на всех, кто стоит на этой должности."""
+    if position in FIXED_PAY:
+        return Decimal(FIXED_PAY[position][role]).quantize(CENT)
     people, rate = RATES[position][role]
     return (weight * Decimal(str(rate)) / people).quantize(CENT, ROUND_HALF_UP)
 

@@ -13,8 +13,8 @@ from app.constants import (
     MONTH_TOTAL,
     MY_SHIFTS,
     NEW_MONTH,
+    POSITION_ROLES,
     POSITIONS,
-    RATES,
     ROLES,
     WORKSHOPS,
 )
@@ -63,8 +63,8 @@ def positions_keyboard(back: str = BACK):
 
 
 def roles_keyboard(position: str, back: str = BACK):
-    """Только те должности, для которых есть расценка на позиции."""
-    rows = [[button(ROLES[key], f'role:{key}')] for key in RATES[position]]
+    """Только те должности, для которых есть расценка или оклад на позиции."""
+    rows = [[button(ROLES[key], f'role:{key}')] for key in POSITION_ROLES[position]]
     return inline(rows + [[back_button(back)]])
 
 

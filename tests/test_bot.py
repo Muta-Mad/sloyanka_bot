@@ -141,6 +141,19 @@ async def test_new_positions_available(chat):
     assert 'вы заработали 4360.00' in await chat.send('1000')
 
 
+async def test_sensa_fixed_pay(chat, session):
+    await chat.send('Добавить смену')
+    await chat.press('date:today')
+    await chat.press('workshop:pampushki')
+    await chat.press('position:sensa')
+    assert chat.buttons() == ['role:depositor', 'role:assembly', 'back']
+    await chat.press('role:depositor')
+    assert 'вы заработали 6500.00' in await chat.send('730')
+
+    [record] = await salary.list_records(session, USER.id)
+    assert (record.position, record.weight) == ('sensa', Decimal('730.000'))
+
+
 async def test_invalid_weight_asks_again(chat, session):
     assert 'больше нуля' in await add_shift(chat, 'много')
     assert 'больше нуля' in await chat.send('-5')
